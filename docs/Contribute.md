@@ -18,7 +18,7 @@
 
 ## **安装部署**
 
-参考https://pingcap.github.io/tidb-dev-guide/get-started/install-golang
+参考https://gitee.com/teledb/openteledb/blob/docs/docs/Installation-Guide.md
 
  
 
@@ -62,61 +62,61 @@
 
 1. Fork 项目仓库
 
-点击 GitHub 仓库页面的 "Fork" 按钮，将项目复制到您的 GitHub 账户下。
+   点击 GitHub 仓库页面的 "Fork" 按钮，将项目复制到您的 GitHub 账户下。
 
 2. 克隆您的 Fork
 
-将您Fork后的仓库克隆到本地机器。
+   将您Fork后的仓库克隆到本地机器。
 
-git clone https://github.com/your-username/your-db.git
+   git clone https://github.com/your-username/your-db.git
 
-cd your-db
+   cd your-db
 
 3. 配置上游远程
 
-将原始仓库添加为 upstream 远程仓库，以便轻松同步最新更改。
+   将原始仓库添加为 upstream 远程仓库，以便轻松同步最新更改。
 
-git remote add upstream https://github.com/original-org/your-db.git
+   git remote add upstream https://github.com/original-org/your-db.git
 
 4. 创建特性分支
 
-请勿直接在 main 或 master 分支上直接进行修改。您可为您的更改创建一个新的分支，分支名应具有描述性。
+   请勿直接在 main 或 master 分支上直接进行修改。您可为您的更改创建一个新的分支，分支名应具有描述性。
 
-\# 切换到主分支并获取最新代码
+   \# 切换到主分支并获取最新代码
 
-git checkout main
+   git checkout main
 
-git fetch upstream
+   git fetch upstream
 
-git rebase upstream/main
+   git rebase upstream/main
 
- 
+    
 
-\# 创建新分支
+   \# 创建新分支
 
-git checkout -b feat/awesome-new-feature  # 或 fix/annoying-bug, docs/update-readme
+   git checkout -b feat/awesome-new-feature  # 或 fix/annoying-bug, docs/update-readme
 
 5. 进行更改并编写测试
 
-进行您的代码更改。
+   进行您的代码更改。
 
-注意：
+   注意：
 
-如果您修改了代码逻辑，请同时编写或更新相应的单元测试或集成测试。高测试覆盖率是我们保持项目稳定的基石。
+   如果您修改了代码逻辑，请同时编写或更新相应的单元测试或集成测试。高测试覆盖率是我们保持项目稳定的基石。
 
-确保所有现有测试和新测试都能通过。
+   确保所有现有测试和新测试都能通过。
 
-遵循项目的代码风格（通常由 .clang-format, .editorconfig 等文件定义）。
+   遵循项目的代码风格（通常由 .clang-format, .editorconfig 等文件定义）。
 
 6. 提交更改
 
-我们鼓励使用清晰、规范的提交信息。
+   我们鼓励使用清晰、规范的提交信息。
 
-git add .
+   git add .
 
-git commit -m "feat(storage): implement awesome new feature" 
+   git commit -m "feat(storage): implement awesome new feature" 
 
-提交信息格式建议遵循 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)：
+   提交信息格式建议遵循 [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/)：
 
 -  feat: 新功能
 - fix: Bug修复
@@ -128,17 +128,17 @@ git commit -m "feat(storage): implement awesome new feature"
 
 7. 保护分支同步
 
-在推送前，确保您的特性分支是最新的，以避免合并冲突。
+   在推送前，确保您的特性分支是最新的，以避免合并冲突。
 
-git fetch upstream
+   git fetch upstream
 
-git rebase upstream/main
+   git rebase upstream/main
 
 8. 推送更改
 
-将您的特性分支推送到您的Fork仓库。
+   将您的特性分支推送到您的Fork仓库。
 
-git push origin feat/awesome-new-feature
+   git push origin feat/awesome-new-feature
 
 9. 创建Pull Request
 

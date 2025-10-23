@@ -56,55 +56,46 @@
 
 1. 从OpenTeleDB开源社区下载对应平台的安装包。
 
-(1) 登录OpenTeleDB开源社区。
-
-(2) 选择对应平台单击**下载**，获取最新安装包，。
+   1. 登录OpenTeleDB开源社区。
+   2. 选择对应平台单击**下载**，获取最新安装包，。
 
 2. 解压安装包。
 
-执行如下命令解压安装包，检查安装目录及文件是否齐全。
-
-```
-tar -zxvf xxxx.tar.gz
-```
+   执行如下命令解压安装包，检查安装目录及文件是否齐全。
+   ```
+   tar -zxvf xxxx.tar.gz
+   ```
 
 3. 或者使用git clone拉取源代码。进入解压目录，解压安装包。
 
 4. 安装相关依赖
 
-根据自己需要的增加依赖。以下列举部分依赖。
-
-```
-yum install -y curl-devel libicu-devel pam-devel krb5-devel openldap-devel systemd-devel readline readline-devel zlib zlib-devel gettext gettext-devel openssl openssl-devel pam pam-devel libxml2 libxml2-devel libxslt libxslt-devel perl perl-devel tcl-devel uuid-devel gcc gcc-c++ make flex bison perl-ExtUtils* libcurl-devel asciidoc xmlto opensp mariadb-devel libtool libuuid-devel gflags-devel lcov libyaml-devel boost boost-devel libgsasl-devel cmake3 golang
-```
-
-
+   根据自己需要的增加依赖。以下列举部分依赖。
+   ```
+   yum install -y curl-devel libicu-devel pam-devel krb5-devel openldap-devel systemd-devel readline readline-devel zlib zlib-devel gettext gettext-devel openssl openssl-devel pam pam-devel libxml2 libxml2-devel libxslt libxslt-devel perl perl-devel tcl-devel uuid-devel gcc gcc-c++ make flex bison perl-ExtUtils* libcurl-devel asciidoc xmlto opensp mariadb-devel libtool libuuid-devel gflags-devel lcov libyaml-devel boost boost-devel libgsasl-devel cmake3 golang
+   ```
 
 5. 编译安装
 
-编译选项与PostgreSQL差别在于OpenTeleDB多了--with-xstore编译参数，加上此编译参数则会编译xstore模块代码。编译xraft编译选项需要：--with-zstd  --with-lz4 --with-xraft --with-openssl。
-
-```
-export codes_dir= 路径 #源码目录路径
-
-export pg_install_dir= 路径 #OpenTeleDB安装路径
-
-./configure --prefix=${pg_install_dir} --with-libxml --with-uuid=ossp --with-openssl --with-xstore  #在解压出来的源码目录下执行，配置编译选项
-
-make && make install
-```
-
-
+   编译选项与PostgreSQL差别在于OpenTeleDB多了--with-xstore编译参数，加上此编译参数则会编译xstore模块代码。编译xraft编译选项需要：--with-zstd  --with-lz4 --with-xraft --with-openssl。
+   ```
+   export codes_dir= 路径 #源码目录路径
+   
+   export pg_install_dir= 路径 #OpenTeleDB安装路径
+   
+   ./configure --prefix=${pg_install_dir} --with-libxml --with-uuid=ossp --with-openssl --with-xstore  #在解压出来的源码目录下执行，配置编译选项
+   
+   make && make install
+   ```
 
 6. 按需安装contrib插件工具
 
-以xstore工具举例：
-
-```
-cd ${codes_dir}/contrib/xstore
-
-make && make install
-```
+   以xstore工具举例：
+   ```
+   cd ${codes_dir}/contrib/xstore
+   
+   make && make install
+   ```
 
 
 
@@ -112,22 +103,21 @@ make && make install
 
 1. 数据库初始化，修改数据库配置文件。
 
-```
-${pg_install_dir}/bin/initdb -D ${pg_data_dir}
-
-echo "shared_preload_libraries = 'xstore.so'" >> ${pg_data_dir}/postgresql.conf #使用xstore功能需要配置此项
-
-echo "shared_preload_libraries = 'xraft.so'" >> ${pg_data_dir}/postgresql.conf #使用xraft功能需要配置此项
-```
+   ```
+   ${pg_install_dir}/bin/initdb -D ${pg_data_dir}
+   
+   echo "shared_preload_libraries = 'xstore.so'" >> ${pg_data_dir}/postgresql.conf #使用xstore功能需要配置此项
+   
+   echo "shared_preload_libraries = 'xraft.so'" >> ${pg_data_dir}/postgresql.conf #使用xraft功能需要配置此项
+   ```
 
 
 
 2. 启动数据库
 
-```
-export pg_data_dir=${pg_install_dir}/data
-
-${pg_install_dir}/bin/pg_ctl -D ${pg_data_dir} start
-```
-
-显示server started则为启动成功。
+   ```
+   export pg_data_dir=${pg_install_dir}/data
+   
+   ${pg_install_dir}/bin/pg_ctl -D ${pg_data_dir} start
+   ```
+   显示server started则为启动成功。

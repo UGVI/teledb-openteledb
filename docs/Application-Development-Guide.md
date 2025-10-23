@@ -50,19 +50,19 @@
 
 4. 建议对固定条件的（一般有特定业务含义）且选择时数据占比低的query，建议带 where的Partial Indexes。
 
-```
-select * from test where status=1 and col=?; -- 其中status=1为固定的条件
-
-create index on test (col) where status=1;
-```
+   ```
+   select * from test where status=1 and col=?; -- 其中status=1为固定的条件
+   
+   create index on test (col) where status=1;
+   ```
 
 5. 建议对经常使用表达式作为查询条件的query，可以使用表达式或函数索引加速 query。
 
-```
-select * from test where exp(xxx);
-
-create index on test ( exp(xxx) );  
-```
+   ```
+   select * from test where exp(xxx);
+   
+   create index on test ( exp(xxx) );  
+   ```
 
 6. 建议不要建过多index，一般不要超过6个，核心table（产品，订单）可适当增加 index个数。
 
@@ -70,425 +70,407 @@ create index on test ( exp(xxx) );
 
 1. NULL的判断：IS NULL，IS NOT NULL。  
 
-注意
+   注意
+   boolean 类型取值 true，false，NULL。
+   NOT IN 集合中带有 NULL 元素。
 
-boolean 类型取值 true，false，NULL。
-
-NOT IN 集合中带有 NULL 元素。
-
- 
-
-```
-teledb=# select * from t_oids;
-
- id | name |     birth     | city 
-
-----+------+---------------------+------
-
- 1 | 张三 | 2000-12-01 00:00:00 | 北京
-
- 2 | 李四 | 1997-03-24 00:00:00 | 上海
-
- 3 | 王五 | 2004-09-01 00:00:00 | 广州
-
-(3 rows)
-```
-
- 
-
-```
-teledb=# select * from t_oids where id not in (null);
-
- id | name | birth | city 
-
-----+------+-------+------
-
-(0 rows)
-```
+   ```
+   teledb=# select * from t_oids;
+   
+    id | name |     birth     | city 
+   
+   ----+------+---------------------+------
+   
+    1 | 张三 | 2000-12-01 00:00:00 | 北京
+   
+    2 | 李四 | 1997-03-24 00:00:00 | 上海
+   
+    3 | 王五 | 2004-09-01 00:00:00 | 广州
+   
+   (3 rows)
+   
+   teledb=# select * from t_oids where id not in (null);
+   
+    id | name | birth | city 
+   
+   ----+------+-------+------
+   
+   (0 rows)
+   ```
 
 2. 建议对字符串型 NULL 值处理后，再进行 || 操作。
 
-```
-teledb=# select id,name from t_oids limit 1;
-
- id | name 
-
-----+------
-
- 1 | 张三
-
-(1 row)
-```
+   ```
+   teledb=# select id,name from t_oids limit 1;
+   
+    id | name 
+   
+   ----+------
+   
+    1 | 张三
+   
+   (1 row)
+   
+   
+   teledb=# select id,name||null from t_oids limit 1;
+   
+    id | ?column? 
+   
+   ----+----------
+   
+    1 | 
+   
+   (1 row)
+   
+    
+   
+   teledb=# select id,name|| coalesce(null,'') from t_oids limit 1;
+   
+    id | ?column? 
+   
+   ----+----------
+   
+    1 | 张三
+   
+   (1 row)
+   ```
 
  
-
-```
-teledb=# select id,name||null from t_oids limit 1;
-
- id | ?column? 
-
-----+----------
-
- 1 | 
-
-(1 row)
-
- 
-
-teledb=# select id,name|| coalesce(null,'') from t_oids limit 1;
-
- id | ?column? 
-
-----+----------
-
- 1 | 张三
-
-(1 row)
-```
-
-
 
 3. 建议使用 count(1) 或 count(*) 来统计行数，而不建议使用 count(col) 来统计行数，因为 NULL 值不会计入。
 
-**说明**
+   **说明**
 
-count(多列列名)时，多列列名必须使用括号，例如count( (col1，col2，col3) )，注意多列的count，即使所有列都为NULL，该行也被计数，所以效果与count(*)一致。
+   count(多列列名)时，多列列名必须使用括号，例如count( (col1，col2，col3) )，注意多列的count，即使所有列都为NULL，该行也被计数，所以效果与count(*)一致。
 
- 
+   ```
+   teledb=# select * from t_oids ;
+   
+    id | name |     birth     | city 
+   
+   ----+------+---------------------+------
+   
+    1 | 张三 | 2000-12-01 00:00:00 | 北京
+   
+    2 | 李四 | 1997-03-24 00:00:00 | 上海
+   
+    3 | 王五 | 2004-09-01 00:00:00 | 广州
+   
+    4 | 陈六 | 2022-01-01 00:00:00 | 
+   
+   (4 rows)
+   
+   
+   teledb=# select count(city) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      3
+   
+   (1 row)
+   
+    
+   
+   teledb=# select count(1) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      4
+   
+   (1 row)
+   
+   
+   teledb=# select count(*) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      4
+   
+   (1 row)
+   
+   
+   teledb=# select count(id) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      4
+   
+   (1 row)
+   
+   teledb=# select count((id,city)) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      4
+   
+   (1 row)
+   ```
 
-```
-teledb=# select * from t_oids ;
-
- id | name |     birth     | city 
-
-----+------+---------------------+------
-
- 1 | 张三 | 2000-12-01 00:00:00 | 北京
-
- 2 | 李四 | 1997-03-24 00:00:00 | 上海
-
- 3 | 王五 | 2004-09-01 00:00:00 | 广州
-
- 4 | 陈六 | 2022-01-01 00:00:00 | 
-
-(4 rows)
-```
-
- 
-
-```
-teledb=# select count(city) from t_oids;
-
- count 
-
-\-------
-
-   3
-
-(1 row)
-
- 
-
-teledb=# select count(1) from t_oids;
-
- count 
-
-\-------
-
-   4
-
-(1 row)
-```
-
- 
-
-```
-teledb=# select count(*) from t_oids;
-
- count 
-
-\-------
-
-   4
-
-(1 row)
-```
-
- 
-
-```
-teledb=# select count(id) from t_oids;
-
- count 
-
-\-------
-
-   4
-
-(1 row)
-
-teledb=# select count((id,city)) from t_oids;
-
- count 
-
-\-------
-
-   4
-
-(1 row)
-```
+   
 
 4. count(distinct col) 计算某列的非 NULL 不重复数量，NULL 不被计数。
 
-count(distinct (col1，col2，...) ) 计算多列的唯一值时，NULL 会被计数，同时 NULL 与 NULL 会被认为是相同的。
+   count(distinct (col1，col2，...) ) 计算多列的唯一值时，NULL 会被计数，同时 NULL 与 NULL 会被认为是相同的。
 
-```
-teledb=# select count(distinct city) from t_oids;
+   ```
+   teledb=# select count(distinct city) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      3
+   
+   (1 row)
+   
+    
+   
+   teledb=# select count(distinct (id, city)) from t_oids;
+   
+    count 
+   
+   \-------
+   
+      4
+   
+   (1 row)
+   ```
 
- count 
-
-\-------
-
-   3
-
-(1 row)
-
- 
-
-teledb=# select count(distinct (id, city)) from t_oids;
-
- count 
-
-\-------
-
-   4
-
-(1 row)
-```
+   
 
 5. 两个 NULL 的对比方法。
 
-```
-teledb=# select null is not  distinct from null;
+   ```
+   teledb=# select null is not  distinct from null;
+   
+    ?column? 
+   
+   \----------
+   
+    t
+   
+   (1 row)
+   ```
 
- ?column? 
-
-\----------
-
- t
-
-(1 row)
-```
-
-
+   
 
 ## **开发相关规范**
 
 1. 建议对DB object尤其是COLUMN加COMMENT，便于后续了解业务及维护
 
-注释前后的数据表可读性对比，有注释的一看就明白。
+   注释前后的数据表可读性对比，有注释的一看就明白。
 
-```
-teledb=# \d+ t_oids;
+   ```
+   teledb=# \d+ t_oids;
+   
+                      Table "public.t_oids"
+   
+    Column |        Type        | Collation | Nullable | Default | Storage  | Stats target | Descripti
+   
+   on 
+   
+   --------+--------------------------------+-----------+----------+---------+----------+--------------+----------
+   
+   \---
+   
+    id   | integer             |      | not null |     | plain   |        | 
+   
+    name  | character varying        |      |      |     | extended |        | 
+   
+    birth  | timestamp(0) without time zone |      |      |     | plain   |        | 
+   
+    city  | character varying        |      |      |     | extended |        | 
+   
+   Indexes:
+   
+     "t_oids_pkey" PRIMARY KEY, btree (id)
+   
+   Has OIDs: yes
+   
+   Distribute By: SHARD(id)
+   
+   Location Nodes: ALL DATANODES
+   
+                  ^
+   
+   teledb=# comment on column t_oids.name is '姓名';
+   
+   COMMENT
+   
+   teledb=# comment on column t_oids.city is '居住城市';
+   
+   COMMENT
+   
+   teledb=# \d+ t_oids;
+   
+                      Table "public.t_oids"
+   
+    Column |        Type        | Collation | Nullable | Default | Storage  | Stats target | Descripti
+   
+   on 
+   
+   --------+--------------------------------+-----------+----------+---------+----------+--------------+----------
+   
+   \---
+   
+    id   | integer             |      | not null |     | plain   |        | 
+   
+    name  | character varying        |      |      |     | extended |        | 姓名
+   
+    birth  | timestamp(0) without time zone |      |      |     | plain   |        | 
+   
+    city  | character varying        |      |      |     | extended |        | 居住城市
+   
+   Indexes:
+   
+     "t_oids_pkey" PRIMARY KEY, btree (id)
+   
+   Has OIDs: yes
+   
+   Distribute By: SHARD(id)
+   
+   Location Nodes: ALL DATANODES
+   ```
 
-                       Table "public.t_oids"
-
- Column |        Type        | Collation | Nullable | Default | Storage  | Stats target | Descripti
-
-on 
-
---------+--------------------------------+-----------+----------+---------+----------+--------------+----------
-
-\---
-
- id   | integer             |      | not null |     | plain   |        | 
-
- name  | character varying        |      |      |     | extended |        | 
-
- birth  | timestamp(0) without time zone |      |      |     | plain   |        | 
-
- city  | character varying        |      |      |     | extended |        | 
-
-Indexes:
-
-  "t_oids_pkey" PRIMARY KEY, btree (id)
-
-Has OIDs: yes
-
-Distribute By: SHARD(id)
-
-Location Nodes: ALL DATANODES
-
-                   ^
-
-teledb=# comment on column t_oids.name is '姓名';
-
-COMMENT
-
-teledb=# comment on column t_oids.city is '居住城市';
-
-COMMENT
-
-teledb=# \d+ t_oids;
-
-                       Table "public.t_oids"
-
- Column |        Type        | Collation | Nullable | Default | Storage  | Stats target | Descripti
-
-on 
-
---------+--------------------------------+-----------+----------+---------+----------+--------------+----------
-
-\---
-
- id   | integer             |      | not null |     | plain   |        | 
-
- name  | character varying        |      |      |     | extended |        | 姓名
-
- birth  | timestamp(0) without time zone |      |      |     | plain   |        | 
-
- city  | character varying        |      |      |     | extended |        | 居住城市
-
-Indexes:
-
-  "t_oids_pkey" PRIMARY KEY, btree (id)
-
-Has OIDs: yes
-
-Distribute By: SHARD(id)
-
-Location Nodes: ALL DATANODES
-```
+   
 
 2. 建议非必须时避免select *，只取所需字段，以减少包括不限于网络带宽消耗。
 
-```
-teledb=# explain select * from t_oids;
-
-              QUERY PLAN              
-
-\----------------------------------------------------------------
-
- Remote Fast Query Execution  (cost=0.00..0.00 rows=0 width=0)
-
-  Node/s: dn01, dn02
-
-  ->  Seq Scan on t_oids  (cost=0.00..16.30 rows=630 width=76)
-
-(3 rows)
-
- 
-
-teledb=# explain select id from t_oids;
-
+   ```
+   teledb=# explain select * from t_oids;
+   
              QUERY PLAN              
+   
+   \----------------------------------------------------------------
+   
+    Remote Fast Query Execution  (cost=0.00..0.00 rows=0 width=0)
+   
+     Node/s: dn01, dn02
+   
+     ->  Seq Scan on t_oids  (cost=0.00..16.30 rows=630 width=76)
+   
+   (3 rows)
+   
+    
+   
+   teledb=# explain select id from t_oids;
+   
+            QUERY PLAN              
+   
+   \---------------------------------------------------------------
+   
+    Remote Fast Query Execution  (cost=0.00..0.00 rows=0 width=0)
+   
+     Node/s: dn01, dn02
+   
+     ->  Seq Scan on t_oids  (cost=0.00..16.30 rows=630 width=4)
+   
+   (3 rows)
+   ```
 
-\---------------------------------------------------------------
-
- Remote Fast Query Execution  (cost=0.00..0.00 rows=0 width=0)
-
-  Node/s: dn01, dn02
-
-  ->  Seq Scan on t_oids  (cost=0.00..16.30 rows=630 width=4)
-
-(3 rows)
-```
+   
 
 3. 建议update时尽量做<>判断，如update table_a set column_b = c where column_b <> c；
 
-```
-teledb=# update t_oids set city = '测试';
+   ```
+   teledb=# update t_oids set city = '测试';
+   
+   UPDATE 4
+   
+   teledb=# select xmin,* from t_oids;
+   
+    xmin | id | name |     birth     | city 
+   
+   ------+----+------+---------------------+------
+   
+    1181 |  1 | 张三 | 2000-12-01 00:00:00 | 测试
+   
+    1147 |  3 | 王五 | 2004-09-01 00:00:00 | 测试
+   
+    1147 |  4 | 陈六 | 2022-01-01 00:00:00 | 测试
+   
+    1181 |  2 | 李四 | 1997-03-24 00:00:00 | 测试
+   
+   (4 rows)
+   
+   
+   teledb=# update t_oids set city = '测试';
+   
+   UPDATE 4
+   
+   teledb=# select xmin,* from t_oids;
+   
+    xmin | id | name |     birth     | city 
+   
+   ------+----+------+---------------------+------
+   
+    1182 |  1 | 张三 | 2000-12-01 00:00:00 | 测试
+   
+    1182 |  2 | 李四 | 1997-03-24 00:00:00 | 测试
+   
+    1148 |  3 | 王五 | 2004-09-01 00:00:00 | 测试
+   
+    1148 |  4 | 陈六 | 2022-01-01 00:00:00 | 测试
+   
+   (4 rows)
+   
+   teledb=# update t_oids set city = '测试' where city != '测试';
+   
+   UPDATE 0
+   
+   teledb=# select xmin,* from t_oids;
+   
+    xmin | id | name |     birth     | city 
+   
+   ------+----+------+---------------------+------
+   
+    1182 |  1 | 张三 | 2000-12-01 00:00:00 | 测试
+   
+    1182 |  2 | 李四 | 1997-03-24 00:00:00 | 测试
+   
+    1148 |  3 | 王五 | 2004-09-01 00:00:00 | 测试
+   
+    1148 |  4 | 陈六 | 2022-01-01 00:00:00 | 测试
+   
+   ```
 
-UPDATE 4
+   
 
-teledb=# select xmin,* from t_oids;
-
- xmin | id | name |     birth     | city 
-
-------+----+------+---------------------+------
-
- 1181 |  1 | 张三 | 2000-12-01 00:00:00 | 测试
-
- 1147 |  3 | 王五 | 2004-09-01 00:00:00 | 测试
-
- 1147 |  4 | 陈六 | 2022-01-01 00:00:00 | 测试
-
- 1181 |  2 | 李四 | 1997-03-24 00:00:00 | 测试
-
-(4 rows)
-```
-
- 
-
-```
-teledb=# update t_oids set city = '测试';
-
-UPDATE 4
-
-teledb=# select xmin,* from t_oids;
-
- xmin | id | name |     birth     | city 
-
-------+----+------+---------------------+------
-
- 1182 |  1 | 张三 | 2000-12-01 00:00:00 | 测试
-
- 1182 |  2 | 李四 | 1997-03-24 00:00:00 | 测试
-
- 1148 |  3 | 王五 | 2004-09-01 00:00:00 | 测试
-
- 1148 |  4 | 陈六 | 2022-01-01 00:00:00 | 测试
-
-(4 rows)
-```
-
- 
-
-```
-teledb=# update t_oids set city = '测试' where city != '测试';
-
-UPDATE 0
-
-teledb=# select xmin,* from t_oids;
-
- xmin | id | name |     birth     | city 
-
-------+----+------+---------------------+------
-
- 1182 |  1 | 张三 | 2000-12-01 00:00:00 | 测试
-
- 1182 |  2 | 李四 | 1997-03-24 00:00:00 | 测试
-
- 1148 |  3 | 王五 | 2004-09-01 00:00:00 | 测试
-
- 1148 |  4 | 陈六 | 2022-01-01 00:00:00 | 测试
-```
-
-上面的效果是一样的，但带条件的更新不会产生一个新的版本记录，不需要系统执行 vacuum 回收垃圾数据。
+   上面的效果是一样的，但带条件的更新不会产生一个新的版本记录，不需要系统执行 vacuum 回收垃圾数据。
 
 4. 建议将单个事务的多条SQL操作，分解、拆分，或者不放在一个事务里，让每个事务的粒度尽可能小，尽量lock少的资源，避免lock 、dead lock的产生。
 
-```
-会话1 把所有数据都更新但不提交，锁住了所有数据
+   ```
+   会话1 把所有数据都更新但不提交，锁住了所有数据
+   
+   teledb=# begin;
+   
+   BEGIN
+   
+   teledb=# update t_oids set city = 'city';
+   
+   UPDATE 4
+   
+   会话2 等待
+   
+   teledb=# update t_oids set city = 'session2';
+   
+   会话3 等待
+   
+   teledb=# update t_oids set city = 'session3';
+   ```
 
-teledb=# begin;
-
-BEGIN
-
-teledb=# update t_oids set city = 'city';
-
-UPDATE 4
-
-会话2 等待
-
-teledb=# update t_oids set city = 'session2';
-
-会话3 等待
-
-teledb=# update t_oids set city = 'session3';
-```
-
-如果会话1分批更新的话，则会话2和会话3中就能部分提前完成，这样可以避免大量的锁等待和出现大量的session占用系统资源，在做全表更新时请使用这种方法来执行。
+   如果会话1分批更新的话，则会话2和会话3中就能部分提前完成，这样可以避免大量的锁等待和出现大量的session占用系统资源，在做全表更新时请使用这种方法来执行。
 
 5. 建议大批量的数据入库时，使用copy，不建议使用insert，以提高写入速度。
 
@@ -496,11 +478,19 @@ teledb=# update t_oids set city = 'session3';
 
 7. 对于频繁更新的表，建议建表时指定表的fillfactor=85，每页预留15%的空间给HOT更新使用。 
 
-create table test123(id int, info text) with(fillfactor=85);  
+   ```
+   create table test123(id int, info text) with(fillfactor=85);  
+   ```
+
+   
 
 8. 使用外键时，一定要设置fk的action，例如cascade，set null，set default。
 
-create table tbl2(id int references tbl(id) on delete cascade on update cascade, info text); 
+   ```
+   create table tbl2(id int references tbl(id) on delete cascade on update cascade, info text); 
+   ```
+
+   
 
 9. 建议有定期历史数据删除需求的业务，表按时间分区，删除时不要使用DELETE操作，而是DROP或者TRUNCATE对应的表。
 
@@ -508,18 +498,18 @@ create table tbl2(id int references tbl(id) on delete cascade on update cascade,
 
 11. 对于固定条件的查询，可以使用部分索引，减少索引的大小，同时提升查询效率。
 
-```
-select * from test where id=1 and col=?; -- 其中id=1为固定的条件  
-
-create index idx on tbl (col) where id=1;  
-```
+    ```
+    select * from test where id=1 and col=?; -- 其中id=1为固定的条件  
+    
+    create index idx on tbl (col) where id=1;  
+    ```
 
 12. 对于经常使用表达式作为查询条件的语句，可以使用表达式或函数索引加速查询。
 
-```
-select * from test where exp(xxx);  
-
-create index idx on tbl ( exp );
-```
+    ```
+    select * from test where exp(xxx);  
+    
+    create index idx on tbl ( exp );
+    ```
 
 13. 当用户有规则表达式查询，或者文本近似度查询的需求时，建议对字段使用trgm的gin索引，提升近似度匹配或规则表达式匹配的查询效率，同时覆盖了前后模糊的查询需求。如果没有创建trgm gin索引，则不推荐使用前后模糊查询例如like %xxxx%。

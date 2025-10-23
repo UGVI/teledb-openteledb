@@ -58,75 +58,74 @@
 
 1. 从OpenTeleDB开源社区下载对应平台的安装包。
 
-(1) 登录OpenTeleDB开源社区。
-
-(2) 选择对应平台，单击**下载**，获取最新安装包，。
+   1. 登录OpenTeleDB开源社区。
+   2. 选择对应平台，单击**下载**，获取最新安装包，。
 
 2. 解压安装包。
 
-执行如下命令解压安装包，检查安装目录及文件是否齐全。
+   执行如下命令解压安装包，检查安装目录及文件是否齐全。
 
-```
-tar -zxvf xxxx.tar.gz
-```
+   ```
+   tar -zxvf xxxx.tar.gz
+   ```
 
 3. 或者使用git clone拉取源代码。进入解压目录，解压安装包。
 
 4. 安装相关依赖
 
-根据自己需要的增加依赖。以下列举部分依赖。
+   根据自己需要的增加依赖。以下列举部分依赖。
 
-```
-yum install -y curl-devel libicu-devel pam-devel krb5-devel openldap-devel systemd-devel readline readline-devel zlib zlib-devel gettext gettext-devel openssl openssl-devel pam pam-devel libxml2 libxml2-devel libxslt libxslt-devel perl perl-devel tcl-devel uuid-devel gcc gcc-c++ make flex bison perl-ExtUtils* libcurl-devel asciidoc xmlto opensp mariadb-devel libtool libuuid-devel gflags-devel lcov libyaml-devel boost boost-devel libgsasl-devel cmake3 golang
-```
+   ```
+   yum install -y curl-devel libicu-devel pam-devel krb5-devel openldap-devel systemd-devel readline readline-devel zlib zlib-devel gettext gettext-devel openssl openssl-devel pam pam-devel libxml2 libxml2-devel libxslt libxslt-devel perl perl-devel tcl-devel uuid-devel gcc gcc-c++ make flex bison perl-ExtUtils* libcurl-devel asciidoc xmlto opensp mariadb-devel libtool libuuid-devel gflags-devel lcov libyaml-devel boost boost-devel libgsasl-devel cmake3 golang
+   ```
 
 5. 编译安装
 
-编译选项与PostgreSQL差别在于OpenTeleDB多了--with-xstore编译参数，加上此编译参数则会编译xstore模块代码。
+   编译选项与PostgreSQL差别在于OpenTeleDB多了--with-xstore编译参数，加上此编译参数则会编译xstore模块代码。
 
-编译xraft编译选项需要：--with-zstd  --with-lz4 --with-xraft --with-openssl。
+   编译xraft编译选项需要：--with-zstd  --with-lz4 --with-xraft --with-openssl。
 
-```
-export codes_dir= 路径 #源码目录路径
-
-export pg_install_dir= 路径 #OpenTeleDB安装路径
-
-./configure --prefix=${pg_install_dir} --with-libxml --with-uuid=ossp --with-openssl --with-xstore  #在解压出来的源码目录下执行，配置编译选项
-
-make && make install
-```
+   ```
+   export codes_dir= 路径 #源码目录路径
+   
+   export pg_install_dir= 路径 #OpenTeleDB安装路径
+   
+   ./configure --prefix=${pg_install_dir} --with-libxml --with-uuid=ossp --with-openssl --with-xstore  #在解压出来的源码目录下执行，配置编译选项
+   
+   make && make install
+   ```
 
 6. 按需安装contrib插件工具
 
-以xstore工具举例：
+   以xstore工具举例：
 
-```
-cd ${codes_dir}/contrib/xstore
-
-make && make install
-```
+   ```
+   cd ${codes_dir}/contrib/xstore
+   
+   make && make install
+   ```
 
 ### **初始化数据库和启动**
 
 1. 数据库初始化，修改数据库配置文件。
 
-```
-${pg_install_dir}/bin/initdb -D ${pg_data_dir}
-
-echo "shared_preload_libraries = 'xstore.so'" >> ${pg_data_dir}/postgresql.conf #使用xstore功能需要配置此项
-
-echo "shared_preload_libraries = 'xraft.so'" >> ${pg_data_dir}/postgresql.conf #使用xraft功能需要配置此项
-```
+   ```
+   ${pg_install_dir}/bin/initdb -D ${pg_data_dir}
+   
+   echo "shared_preload_libraries = 'xstore.so'" >> ${pg_data_dir}/postgresql.conf #使用xstore功能需要配置此项
+   
+   echo "shared_preload_libraries = 'xraft.so'" >> ${pg_data_dir}/postgresql.conf #使用xraft功能需要配置此项
+   ```
 
 2. 启动数据库
 
-```
-export pg_data_dir=${pg_install_dir}/data
+   ```
+   export pg_data_dir=${pg_install_dir}/data
+   
+   ${pg_install_dir}/bin/pg_ctl -D ${pg_data_dir} start
+   ```
 
-${pg_install_dir}/bin/pg_ctl -D ${pg_data_dir} start
-```
-
-显示server started则为启动成功。
+   显示server started则为启动成功。
 
 ## **访问OpenTeleDB**
 
@@ -148,61 +147,61 @@ psql -h 实例地址 -p 端口 -U dbadmin -d postgres
 
 2. 链接实例示例代码如下：
 
-```
-import java.sql.Connection;
-
-import java.sql.DriverManager;
-
-import java.sql.Statement;
-
- 
-
-public class createtable {
-
-  public static void main( String args[] )
-
-   {
-
-    Connection c = null;
-
-    Statement stmt = null;
-
-    try {
-
-     Class.forName("org.postgresql.Driver");
-
-     c = 
-
-DriverManager.getConnection("jdbc:postgresql://127.0.0.1:15432/postgres?currentSchema=public&binaryTransfer=false","openteledb", "openteledb");
-
-     System.out.println("Opened database successfully");
-
-     stmt = c.createStatement();
-
-//输入待执行语句
-
-     String sql = "create table test(id int,nickname text)" ;
-
-     stmt.executeUpdate(sql);
-
-     stmt.close();
-
-     c.close();
-
-    } catch ( Exception e ) {
-
-     System.err.println( e.getClass().getName()+": "+ e.getMessage() );
-
-     System.exit(0);
-
-    }
-
-    System.out.println("Table created successfully");
-
+   ```
+   import java.sql.Connection;
+   
+   import java.sql.DriverManager;
+   
+   import java.sql.Statement;
+   
+    
+   
+   public class createtable {
+   
+     public static void main( String args[] )
+   
+      {
+   
+       Connection c = null;
+   
+       Statement stmt = null;
+   
+       try {
+   
+        Class.forName("org.postgresql.Driver");
+   
+        c = 
+   
+   DriverManager.getConnection("jdbc:postgresql://127.0.0.1:15432/postgres?currentSchema=public&binaryTransfer=false","openteledb", "openteledb");
+   
+        System.out.println("Opened database successfully");
+   
+        stmt = c.createStatement();
+   
+   //输入待执行语句
+   
+        String sql = "create table test(id int,nickname text)" ;
+   
+        stmt.executeUpdate(sql);
+   
+        stmt.close();
+   
+        c.close();
+   
+       } catch ( Exception e ) {
+   
+        System.err.println( e.getClass().getName()+": "+ e.getMessage() );
+   
+        System.exit(0);
+   
+       }
+   
+       System.out.println("Table created successfully");
+   
+      }
+   
    }
-
-}
-```
+   ```
 
  
 
@@ -210,69 +209,69 @@ DriverManager.getConnection("jdbc:postgresql://127.0.0.1:15432/postgres?currentS
 
 1. 连接数据库示例代码如下：
 
-```
-\#include <stdio.h>  
-
-\#include <stdlib.h>  
-
-\#include "libpq-fe.h"   
-
-int
-
-main(int argc, char **argv){
-
-  const char *conninfo;
-
-  PGconn   *conn;    
-
-  if (argc > 1){
-
-    conninfo = argv[1];
-
-  }else{
-
-    conninfo = "dbname = postgres";  
-
-  }       
-
-  conn = PQconnectdb(conninfo);
-
-  if (PQstatus(conn) != CONNECTION_OK){
-
-    fprintf(stderr, "连接数据库失败: %s",PQerrorMessage(conn));        
-
-  }else{
-
-    printf("连接数据库成功！\n");
-
-  }
-
-  PQfinish(conn);
-
-  return 0;
-
-}
-```
+   ```
+   \#include <stdio.h>  
+   
+   \#include <stdlib.h>  
+   
+   \#include "libpq-fe.h"   
+   
+   int
+   
+   main(int argc, char **argv){
+   
+     const char *conninfo;
+   
+     PGconn   *conn;    
+   
+     if (argc > 1){
+   
+       conninfo = argv[1];
+   
+     }else{
+   
+       conninfo = "dbname = postgres";  
+   
+     }       
+   
+     conn = PQconnectdb(conninfo);
+   
+     if (PQstatus(conn) != CONNECTION_OK){
+   
+       fprintf(stderr, "连接数据库失败: %s",PQerrorMessage(conn));        
+   
+     }else{
+   
+       printf("连接数据库成功！\n");
+   
+     }
+   
+     PQfinish(conn);
+   
+     return 0;
+   
+   }
+   ```
 
 2. 编译
 
-```
-gcc -c -I /usr/local/install/teledbx_pgxz/include/ conn.c  
-
-gcc -o conn conn.o -L /usr/local/install/teledbx_pgxz/lib/ -lpq
-```
+   ```
+   gcc -c -I /usr/local/install/teledbx_pgxz/include/ conn.c  
+   
+   gcc -o conn conn.o -L /usr/local/install/teledbx_pgxz/lib/ -lpq
+   ```
 
 3. 运行
 
-```
-./conn "host=xxx.xx.x.x dbname=postgres port=11000"  
-
-连接数据库成功！
-
-./conn "host=xxx.xx.x.x dbname=postgres port=15432 user=openteledb"  
-
-连接数据库成功！ 
-```
+   ```
+   ./conn "host=xxx.xx.x.x dbname=postgres port=11000"  
+   
+   连接数据库成功！
+   
+   ./conn "host=xxx.xx.x.x dbname=postgres port=15432 user=openteledb"  
+   
+   连接数据库成功！ 
+   ```
 
 #### **Python程序连接**
 
@@ -280,25 +279,25 @@ gcc -o conn conn.o -L /usr/local/install/teledbx_pgxz/lib/ -lpq
 
 2. 链接数据库示例代码如下:
 
-```
-\#coding=utf-8
-
-\#!/usr/bin/python
-
-import psycopg2
-
-try:
-
-  conn = psycopg2.connect(database="postgres", user="openteledb", password="", host="xxx.xx.x.x", port="15432")
-
-  print "连接数据库成功"
-
-  conn.close()
-
-except psycopg2.Error,msg:
-
-  print "连接数据库出错，错误详细信息： %s" %(msg.args[0])
-```
+   ```
+   \#coding=utf-8
+   
+   \#!/usr/bin/python
+   
+   import psycopg2
+   
+   try:
+   
+     conn = psycopg2.connect(database="postgres", user="openteledb", password="", host="xxx.xx.x.x", port="15432")
+   
+     print "连接数据库成功"
+   
+     conn.close()
+   
+   except psycopg2.Error,msg:
+   
+     print "连接数据库出错，错误详细信息： %s" %(msg.args[0])
+   ```
 
 3.运行
 
@@ -372,25 +371,25 @@ OpenTeleDB数据库正常运行。
 
 1. 连接数据库
 
-```
-psql -h 实例地址 -p 端口 -d postgres
-```
+   ```
+   psql -h 实例地址 -p 端口 -d postgres
+   ```
 
 2. 创建数据库
 
-```
-Create database test;
-```
+   ```
+   Create database test;
+   ```
 
 3. 创建表、插入数据、查询
 
-```
-\c test
-
-Create table test(a int , b int);
-
-Insert into test values(1,1),(2,2);
-
-Select * from test;
-```
+   ```
+   \c test
+   
+   Create table test(a int , b int);
+   
+   Insert into test values(1,1),(2,2);
+   
+   Select * from test;
+   ```
 
