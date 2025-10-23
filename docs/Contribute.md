@@ -18,7 +18,7 @@
 
 ## **安装部署**
 
-参考https://gitee.com/teledb/openteledb/blob/docs/docs/Installation-Guide.md
+参考[OpenTeleDB/docs/Installation-Guide.md at docs · OpenTeleDB/OpenTeleDB · GitHub](https://github.com/OpenTeleDB/OpenTeleDB/blob/docs/docs/Installation-Guide.md)
 
  
 
@@ -186,6 +186,6 @@
 
 - 在您的PR中留言。
 - 加入我们的TeleDB数据库开源社区。
-- 参与我们的社区论坛。
+- 欢迎您通过邮件（teledb@chinatelecom.cn）联系我们。
 
 再次感谢您的宝贵时间和贡献！
